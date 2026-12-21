@@ -53,7 +53,7 @@ class BufferedNonBlockingSocket:
 
 class Response:
   def __init__(self, body, status_code=200, content_type="text/plain", headers={}):
-    self.body_bytes = body if isinstance(body, bytes) else body.encode("ascii")
+    self.body_bytes = body if isinstance(body, (bytes, bytearray, memoryview)) else body.encode("ascii")
     self.status_code = status_code
     self.headers = headers
     self.headers["content-length"] = len(self.body_bytes)
@@ -63,7 +63,8 @@ class Response:
     response = bytearray(f"HTTP/1.1 {self.status_code} {self.status_code}\r\n".encode("ascii"))
     for name, value in self.headers.items():
       response += f"{name}: {value}\r\n".encode("ascii")
-    yield response + b"\r\n" + self.body_bytes
+    yield response + b"\r\n"
+    yield self.body_bytes
 
 class FileResponse(Response):
   """
